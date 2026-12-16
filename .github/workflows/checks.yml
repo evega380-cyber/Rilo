@@ -2,7 +2,8 @@ name: Rilo checks
 on:
   pull_request:
   push:
-    branches: [feature/budget-core-v2]
+    branches: [main, "feature/**"]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -19,3 +20,43 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npx expo export --platform web
+
+  testflight:
+    needs: budget
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.RILO_TESTFLIGHT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: rilo-ios
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Validate iOS configuration
+        env:
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const id = process.env.ASC_APP_ID;
+          if (!/^\d+$/.test(id || '')) throw Error('Set ASC_APP_ID to the numeric Apple ID');
+          if (!require('./app.json').expo.extra?.eas?.projectId) throw Error('Run npm run expo:link and commit app.json');
+          const config = require('./eas.json');
+          config.submit ??= {};
+          config.submit.production ??= {};
+          config.submit.production.ios ??= {};
+          config.submit.production.ios.ascAppId = id;
+          fs.writeFileSync('eas.json', JSON.stringify(config, null, 2));
+          NODE
+      - run: npm ci
+      - name: Build iOS and queue TestFlight upload
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || { echo 'Missing EXPO_TOKEN'; exit 1; }
+          npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --auto-submit --wait
