@@ -34,7 +34,9 @@
     "web": "expo start --web",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "phone": "expo start --go --tunnel",
+    "expo:link": "npx eas-cli@latest login && npx eas-cli@latest init"
   },
   "private": true
 }

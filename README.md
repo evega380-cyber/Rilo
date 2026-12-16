@@ -6,6 +6,16 @@ Expo / React Native budgeting app. The original navy, blue, and green visual sys
 
 Use Node 24, then `npm ci` and `npm start` (or `npm run web`). Choose a paycheck date and amount in Paychecks, add extra income in Income, and add dated bills in Bills. The Home screen selects an upcoming paycheck by default; choose any date to review its plan.
 
+## iPhone testing from Codespaces
+
+After npm ci, run `npm run phone`. Accept the Expo tunnel helper install if prompted. Scan the terminal QR code with the iPhone Camera and open Expo Go. Keep Codespaces running and the tunnel URL private; Ctrl+C closes it. Expo Go must support SDK 57. If it does not, use `npm run web` for browser testing. Browser and native budgets are separate: export from Backup first and restore on the phone if needed.
+
+## Link Expo for standalone builds
+
+Run `npm run expo:link` once in an interactive terminal. Sign in to Expo and select or create Rilo under your account. Check the owner and project ID in app.json before committing that change on a feature branch. Never commit credentials. Linking does not submit a build.
+
+Use `npx eas-cli@latest build --platform ios --profile production` for a store build after Apple Developer enrollment. TestFlight submission is separate. The simulator profile targets a Mac simulator only; preview uses internal distribution and requires registered devices on iOS. Verify notification permissions and delivery on a real device before release.
+
 ## Budget rules
 
 - All money is stored as integer cents. Forms accept positive dollar amounts with up to two decimals.
