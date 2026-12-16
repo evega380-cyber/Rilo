@@ -6,6 +6,16 @@ Expo / React Native budgeting app. The original navy, blue, and green visual sys
 
 Use Node 24, then `npm ci` and `npm start` (or `npm run web`). Choose a paycheck date and amount in Paychecks, add extra income in Income, and add dated bills in Bills. The Home screen selects an upcoming paycheck by default; choose any date to review its plan.
 
+## iPhone testing from Codespaces
+
+After npm ci, run `npm run phone`. Accept the Expo tunnel helper install if prompted. Scan the terminal QR code with the iPhone Camera and open Expo Go. Keep Codespaces running and the tunnel URL private; Ctrl+C closes it. Expo Go must support SDK 57. If it does not, use `npm run web` for browser testing. Browser and native budgets are separate: export from Backup first and restore on the phone if needed.
+
+## Link Expo for standalone builds
+
+Run `npm run expo:link` once in an interactive terminal. Sign in to Expo and select or create Rilo under your account. Check the owner and project ID in app.json before committing that change on a feature branch. Never commit credentials. Linking does not submit a build.
+
+Use `npx eas-cli@latest build --platform ios --profile production` for a store build after Apple Developer enrollment. TestFlight submission is separate. The simulator profile targets a Mac simulator only; preview uses internal distribution and requires registered devices on iOS. Verify notification permissions and delivery on a real device before release.
+
 ## Budget rules
 
 - All money is stored as integer cents. Forms accept positive dollar amounts with up to two decimals.
@@ -68,3 +78,14 @@ Per-device preferences are stored under `rilo.reminders.v1` and are deliberately
 `npm test` runs money, income-status, paid-bill, assignment, date, deletion, saved-schema, and recurrence regression tests. `npm run typecheck` and `npm run lint` check the application. `npx expo export --platform web` verifies bundling. GitHub Actions runs these checks on this feature branch and pull requests. iOS/Android hardware testing is still needed before release.
 
 Reminder work is prepared on `feature/bill-reminders`; main is not modified or merged automatically. SMS reminders, bank sync, and dedicated debt tracking are future work.
+
+## GitHub automation
+
+Open an issue as evega380-cyber with a title beginning with [Rilo] and describe the desired behavior and acceptance criteria. A separate ChatGPT task checks hourly and prepares a feature PR for review. GitHub Actions checks feature branches, PRs and main.
+
+### Enable automatic TestFlight delivery once
+
+1. Run npm run expo:link and merge the resulting app.json project link after checking the Expo owner, slug and project ID.
+2. Confirm com.evega380.rilo in Apple Developer and create the matching App Store Connect record. Run the interactive production build above to set up signing. Run npx eas-cli@latest submit -p ios --latest to configure Apple submission credentials and verify the first upload. Set up an internal TestFlight group with automatic distribution and add your tester account.
+3. In GitHub Settings → Secrets and variables → Actions, store an Expo access token as the secret EXPO_TOKEN. Set the repository variable ASC_APP_ID to the numeric Apple ID under App Information. Set RILO_TESTFLIGHT to true last.
+4. Run Rilo checks manually on main or merge a change. Successful checks on main start a signed build and automatic upload. Check EAS submissions and TestFlight for processing status. Builds can consume Expo credits. Set RILO_TESTFLIGHT to false to pause future builds. Public release requires separate manual action in App Store Connect.
