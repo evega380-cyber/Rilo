@@ -8,7 +8,7 @@ Use Node 24, then `npm ci` and `npm start` (or `npm run web`). Choose a paycheck
 
 ## iPhone testing from Codespaces
 
-After npm ci, run `npm run phone`. Accept the Expo tunnel helper install if prompted. Scan the terminal QR code with the iPhone Camera and open Expo Go. Keep Codespaces running and the tunnel URL private; Ctrl+C closes it. Expo Go must support SDK 57. If it does not, use `npm run web` for browser testing. Browser and native budgets are separate: export from Backup first and restore on the phone if needed.
+After `npm ci`, run `npx expo login` and sign in with the same Expo account used in Expo Go on the iPhone. Run `npm run phone`. Accept the Expo tunnel helper install if prompted. Open Expo Go and select the running project under Projects, or scan the terminal QR code with the iPhone Camera. Keep Codespaces running and the tunnel URL private; Ctrl+C closes it. Expo Go must support SDK 58. If it does not, use `npm run web` for browser testing. Browser and native budgets are separate: export from Backup first and restore on the phone if needed.
 
 ## Link Expo for standalone builds
 
@@ -63,7 +63,7 @@ Recovery copies are local; clearing device/browser storage removes them too. Kee
 
 Open **View bill reminders** from Home or Bills. The in-app list is available on every platform and shows unpaid bills across all paychecks: overdue, due today, and the next 7 or 30 days. Marking a bill paid updates the budget and removes it from this list.
 
-On native iOS/Android, opt into device notifications, choose due-day-only or 1/3/7 days before plus due day, and set a local 24-hour time. Permission is requested only after pressing Enable/Save; notifications default off. A 10-second test reminder is available after enabling. OS permission denial is reported and can be rechecked with Refresh after changing device settings. Native apps need a development/release build including the new notifications plugin; SDK 57 Expo Go supports local notifications, but physical-device checks are required before release.
+On native iOS/Android, opt into device notifications, choose due-day-only or 1/3/7 days before plus due day, and set a local 24-hour time. Permission is requested only after pressing Enable/Save; notifications default off. A 10-second test reminder is available after enabling. OS permission denial is reported and can be rechecked with Refresh after changing device settings. Native apps need a development/release build including the new notifications plugin; SDK 58 Expo Go supports local notifications, but physical-device checks are required before release.
 
 Safari/web gets the in-app list only. It does not receive background push/device alerts, and no SMS is sent. This change does not add a server or messaging subscription.
 
