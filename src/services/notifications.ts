@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { displayDate } from '../core/dates';
 import { REMINDER_LIMIT, REMINDER_SCOPE, reminderChanges } from '../core/reminders';
 import type { ReminderEvent } from '../core/reminders';
@@ -10,12 +11,12 @@ let tail = Promise.resolve();
 let revision = 0;
 Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }) });
 async function channel() {
-  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Bill reminders', importance: Notifications.AndroidImportance.DEFAULT });
+  if (Platform.OS === 'android') await Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Bill reminders', importance: AndroidImportance.DEFAULT });
 }
 async function hasPermission(request = false) {
   if (request) await channel();
   const result = request ? await Notifications.requestPermissionsAsync() : await Notifications.getPermissionsAsync();
-  if (Platform.OS === 'ios') return [Notifications.IosAuthorizationStatus.AUTHORIZED, Notifications.IosAuthorizationStatus.PROVISIONAL, Notifications.IosAuthorizationStatus.EPHEMERAL].some(status => status === result.ios?.status);
+  if (Platform.OS === 'ios') return [IosAuthorizationStatus.AUTHORIZED, IosAuthorizationStatus.PROVISIONAL, IosAuthorizationStatus.EPHEMERAL].some(status => status === result.ios?.status);
   return result.granted;
 }
 export const requestDevicePermission = () => hasPermission(true);

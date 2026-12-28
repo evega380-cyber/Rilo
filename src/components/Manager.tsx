@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View, type ScrollViewInstance } from 'react-native';
 import { router } from 'expo-router';
 import { useBudget } from '../state/BudgetProvider';
 import { addDays, assignedCheck, Bill, cents, Income, money, orderedChecks, Paycheck, removePaycheck, Status, today } from '../core/budget';
@@ -13,7 +13,7 @@ const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export function Manager({ kind }: { kind: Kind }) {
   const { budget, update } = useBudget();
   const checks = orderedChecks(budget);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const [repeating, setRepeating] = useState<string | null>(null);
   const [cadence, setCadence] = useState<Cadence>(kind === 'bills' ? 'monthly' : 'biweekly');
   const [editing, setEditing] = useState<string | null>(null);
